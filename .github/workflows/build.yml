@@ -1,0 +1,67 @@
+name: Build Clean RU Geodata
+
+on:
+  schedule:
+    # Runs daily at 00:00 UTC (03:00 MSK) — 1 hour before 04:00 panel auto-update.
+    - cron: "0 0 * * *"
+  push:
+    branches:
+      - main
+    paths:
+      - "config.json"
+      - "cmd/**"
+      - "internal/**"
+      - "go.mod"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-geodata
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Run unit tests
+        run: go test -v -race ./...
+
+      - name: Build and verify .dat files
+        run: |
+          go run ./cmd/build-geodata \
+            --config config.json \
+            --out-dir dist \
+            --summary dist/SUMMARY.md
+          cat dist/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Generate sha256sum files
+        run: |
+          cd dist
+          for f in *.dat; do
+            sha256sum "$f" > "${f}.sha256sum"
+          done
+          ls -lh
+
+      - name: Publish rolling latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="latest"
+          TITLE="RU Clean Geodata ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.dat dist/*.sha256sum --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes-file dist/SUMMARY.md --latest
+          else
+            gh release create "$TAG" dist/*.dat dist/*.sha256sum --title "$TITLE" --notes-file dist/SUMMARY.md --latest
+          fi

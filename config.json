@@ -1,0 +1,41 @@
+{
+  "geosite": {
+    "source_url": "https://github.com/runetfreedom/russia-v2ray-rules-dat/releases/latest/download/geosite.dat",
+    "output_file": "geosite_RU_clean.dat",
+    "output_category": "category-ru-no-block",
+    "include_categories": [
+      "category-ru"
+    ],
+    "include_domains": [],
+    "exclude_categories": [
+      "ru-blocked"
+    ],
+    "exclude_domains": [
+      "domain:animeon.cc",
+      "domain:habr.com",
+      "domain:4pda.to",
+      "domain:hdrezka.me",
+      "domain:aniliberty.top",
+      "domain:ailiberty.top",
+      "domain:anilibria.tv"
+    ],
+    "force_include_domains": [],
+    "auto_strip_conflicting_ancestors": true
+  },
+  "geoip": {
+    "source_url": "https://github.com/runetfreedom/russia-v2ray-rules-dat/releases/latest/download/geoip.dat",
+    "output_file": "geoip_RU_clean.dat",
+    "output_category": "ru-no-block",
+    "include_categories": [
+      "ru"
+    ],
+    "include_cidrs": [],
+    "exclude_categories": [
+      "ru-blocked",
+      "ru-blocked-community",
+      "telegram"
+    ],
+    "exclude_cidrs": [],
+    "force_include_cidrs": []
+  }
+}

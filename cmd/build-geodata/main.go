@@ -326,7 +326,7 @@ func fetchSource(source string) ([]byte, error) {
 		return nil, errors.New("empty source_url")
 	}
 	if strings.HasPrefix(source, "http://") || strings.HasPrefix(source, "https://") {
-		client := &http.Client{Timeout: 60 * time.Second}
+		client := &http.Client{Timeout: 180 * time.Second}
 		resp, err := client.Get(source)
 		if err != nil {
 			return nil, fmt.Errorf("download %s: %w", source, err)
@@ -335,7 +335,7 @@ func fetchSource(source string) ([]byte, error) {
 		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 			return nil, fmt.Errorf("download %s: HTTP %d", source, resp.StatusCode)
 		}
-		const maxBytes = 64 << 20 // 64 MiB
+		const maxBytes = 256 << 20 // 256 MiB
 		data, err := io.ReadAll(io.LimitReader(resp.Body, maxBytes+1))
 		if err != nil {
 			return nil, fmt.Errorf("read body %s: %w", source, err)

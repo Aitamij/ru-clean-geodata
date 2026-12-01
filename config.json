@@ -28,9 +28,25 @@
       "mts-ru",
       "t2-ru",
       "rutube",
-      "myoffice-ru"
+      "myoffice-ru",
+      "kaspersky",
+      "wildberries",
+      "megafon",
+      "2gis",
+      "rostelecom",
+      "drweb",
+      "transtelecom",
+      "gismeteo",
+      "avito"
     ],
-    "include_domains": [],
+    "include_domains": [
+      "domain:beeline.ru",
+      "domain:hh.ru",
+      "domain:rbc.ru",
+      "domain:lenta.ru",
+      "domain:tass.ru",
+      "domain:stopgame.ru"
+    ],
     "exclude_categories": [
       "ru-blocked"
     ],

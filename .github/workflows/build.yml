@@ -54,15 +54,31 @@ jobs:
           done
           ls -lh
 
-      - name: Publish rolling latest release
+      - name: Publish new release and prune old releases (keep last 5)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="latest"
+          TAG="v$(date -u +'%Y.%m.%d-%H%M%S')"
           TITLE="RU Clean Geodata ($(date -u +'%Y-%m-%d %H:%M UTC'))"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/*.dat dist/*.sha256sum --clobber
-            gh release edit "$TAG" --title "$TITLE" --notes-file dist/SUMMARY.md --latest
-          else
-            gh release create "$TAG" dist/*.dat dist/*.sha256sum --title "$TITLE" --notes-file dist/SUMMARY.md --latest
+
+          gh release create "$TAG" dist/*.dat dist/*.sha256sum \
+            --title "$TITLE" \
+            --notes-file dist/SUMMARY.md \
+            --latest
+
+          # Clean up legacy rolling "latest" release/tag if present
+          if gh release view latest >/dev/null 2>&1; then
+            gh release delete latest --yes --cleanup-tag
           fi
+
+          # Keep only the 5 most recent releases (delete older releases and their git tags)
+          KEEP=5
+          OLD_TAGS=$(gh api --paginate --slurp "repos/${{ github.repository }}/releases" \
+            --jq "add | map(select(.draft == false)) | sort_by(.published_at // .created_at) | reverse | .[${KEEP}:] | .[].tag_name")
+
+          for old_tag in $OLD_TAGS; do
+            if [ -n "$old_tag" ] && [ "$old_tag" != "$TAG" ]; then
+              echo "Deleting old release and tag: $old_tag"
+              gh release delete "$old_tag" --yes --cleanup-tag
+            fi
+          done
